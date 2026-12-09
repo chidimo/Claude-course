@@ -19,7 +19,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-MAX_ITERATIONS = 10
+MAX_ITERATIONS = 20
 MODEL = os.getenv("ANTHROPIC_MODEL")
 API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
@@ -54,11 +54,17 @@ def run_tool(name, input_data):
 def main(prompt):
     messages = [{"role": "user", "content": prompt}]
     logger.info(f"\n\nStarting main loop with messages:\n{messages}\n")
+
     for i in range(MAX_ITERATIONS):
+        i += 1
+        if i >= MAX_ITERATIONS:
+            logger.warning(f"Max iterations exceeded {i}")
+            break
         logger.info(f"Iteration {i + 1}: starting")
         response = client.messages.create(
             model=MODEL, max_tokens=1024, tools=tools, messages=messages
         )
+
         message_content = response.content
         logger.info(f"response={message_content}")
 
